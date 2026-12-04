@@ -31,6 +31,89 @@
 
 	var instanceCount = 0;
 
+	/* ── Form-health beacon (same endpoint / sendBeacon as form-health.js) ─ */
+
+	function formIdFromForm( form ) {
+		if ( ! form || ! form.id ) {
+			return 0;
+		}
+		var m = String( form.id ).match( /^gform_(\d+)$/ );
+		return m ? parseInt( m[ 1 ], 10 ) : 0;
+	}
+
+	function phoneBlockedDetail( iti, phoneEl ) {
+		var iso2 = '';
+		try {
+			var country = null;
+			if ( iti && typeof iti.getSelectedCountry === 'function' ) {
+				country = iti.getSelectedCountry();
+			} else if ( iti && typeof iti.getSelectedCountryData === 'function' ) {
+				country = iti.getSelectedCountryData();
+			}
+			iso2 = country && country.iso2 ? String( country.iso2 ).toLowerCase() : '';
+		} catch ( e ) {}
+		iso2 = iso2.replace( /[^a-z]/g, '' ).slice( 0, 2 );
+		if ( iso2.length !== 2 ) {
+			iso2 = 'xx';
+		}
+		var raw = phoneEl && typeof phoneEl.value === 'string' ? phoneEl.value : '';
+		var count = raw.replace( /\D/g, '' ).length;
+		if ( count === 0 ) {
+			return iso2 + '|empty';
+		}
+		if ( count > 99 ) {
+			count = 99;
+		}
+		return iso2 + '|' + String( count );
+	}
+
+	function sendFormHealthEvent( formId, event, detail ) {
+		var config = window.ibvFormHealth;
+		if ( ! config || ! config.endpoint ) {
+			return;
+		}
+		formId = parseInt( formId, 10 ) || 0;
+		if ( ! formId ) {
+			return;
+		}
+		var allowed = config.formIds || [];
+		var scoped = false;
+		for ( var i = 0; i < allowed.length; i++ ) {
+			if ( parseInt( allowed[ i ], 10 ) === formId ) {
+				scoped = true;
+				break;
+			}
+		}
+		if ( ! scoped ) {
+			return;
+		}
+		detail = String( detail || '' ).slice( 0, 255 );
+		try {
+			if ( navigator.sendBeacon ) {
+				var params = new URLSearchParams();
+				params.set( 'form_id', String( formId ) );
+				params.set( 'event', event );
+				params.set( 'detail', detail );
+				if ( navigator.sendBeacon( config.endpoint, params ) ) {
+					return;
+				}
+			}
+		} catch ( e ) {}
+		try {
+			fetch( config.endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify( {
+					form_id: formId,
+					event: event,
+					detail: detail,
+				} ),
+				keepalive: true,
+				credentials: 'omit',
+			} ).catch( function () {} );
+		} catch ( e2 ) {}
+	}
+
 	/* ── Date helpers ───────────────────────────────────────────────── */
 
 	function pad( n ) {
@@ -1071,6 +1154,7 @@
 			if ( ! valid ) {
 				ev.preventDefault();
 				ev.stopImmediatePropagation();
+				sendFormHealthEvent( formIdFromForm( form ), 'phone_blocked', phoneBlockedDetail( iti, phoneEl ) );
 				showPhoneError();
 				try {
 					phoneEl.focus();

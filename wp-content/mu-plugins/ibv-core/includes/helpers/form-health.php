@@ -81,6 +81,7 @@ function ibv_form_health_event_types() {
 	return array(
 		'rendered',
 		'submit_clicked',
+		'phone_blocked',
 		'validation_failed',
 		'submitted',
 		'spam',
@@ -98,7 +99,7 @@ function ibv_form_health_event_types() {
  * @return string[]
  */
 function ibv_form_health_browser_event_types() {
-	return array( 'rendered', 'submit_clicked', 'js_error', 'ajax_error' );
+	return array( 'rendered', 'submit_clicked', 'phone_blocked', 'js_error', 'ajax_error' );
 }
 
 /**
@@ -173,6 +174,9 @@ function ibv_form_health_log( $form_id, $event, $detail = '', $page_path = '' ) 
 	}
 
 	$detail    = ibv_form_health_sanitize_detail( $detail );
+	if ( 'phone_blocked' === $event ) {
+		$detail = ibv_form_health_sanitize_phone_blocked_detail( $detail );
+	}
 	$page_path = ibv_form_health_sanitize_path( $page_path );
 	if ( '' === $page_path ) {
 		$page_path = ibv_form_health_current_path();
@@ -209,6 +213,20 @@ function ibv_form_health_sanitize_detail( $detail ) {
 		$detail = substr( $detail, 0, 252 ) . '...';
 	}
 	return $detail;
+}
+
+/**
+ * Phone-blocked detail: ISO2 plus digit count, or "empty". Never a number.
+ *
+ * @param string $detail Raw detail after generic sanitise.
+ * @return string
+ */
+function ibv_form_health_sanitize_phone_blocked_detail( $detail ) {
+	$detail = strtolower( (string) $detail );
+	if ( preg_match( '/^([a-z]{2})\|(empty|[1-9]?\d)$/', $detail, $m ) ) {
+		return $m[1] . '|' . $m[2];
+	}
+	return 'invalid';
 }
 
 /**

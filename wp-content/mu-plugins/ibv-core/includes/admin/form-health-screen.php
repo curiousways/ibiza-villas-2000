@@ -179,6 +179,7 @@ function ibv_form_health_render_screen() {
 					<th><?php echo esc_html__( 'Form', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Rendered', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Clicks', 'ibv' ); ?></th>
+					<th><?php echo esc_html__( 'Phone blocked', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Validation failed', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Top fields', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Spam', 'ibv' ); ?></th>
@@ -199,6 +200,7 @@ function ibv_form_health_render_screen() {
 						<td><?php echo esc_html( (string) $form_id ); ?></td>
 						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'rendered', $since14 ) ); ?></td>
 						<td><?php echo esc_html( (string) $lost['clicks'] ); ?></td>
+						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'phone_blocked', $since14 ) ); ?></td>
 						<td><?php echo esc_html( (string) $lost['validation'] ); ?></td>
 						<td><?php echo esc_html( $top ? $top : '—' ); ?></td>
 						<td><?php echo esc_html( (string) $lost['spam'] ); ?></td>
