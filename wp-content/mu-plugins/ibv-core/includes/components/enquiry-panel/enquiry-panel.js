@@ -30,6 +30,11 @@
 	'use strict';
 
 	var instanceCount = 0;
+	var funnelSent = {
+		dates_selected: false,
+		price_shown: false,
+		unavailable_shown: false,
+	};
 
 	/* ── Form-health beacon (same endpoint / sendBeacon as form-health.js) ─ */
 
@@ -112,6 +117,18 @@
 				credentials: 'omit',
 			} ).catch( function () {} );
 		} catch ( e2 ) {}
+	}
+
+	function sendVillaFunnelOnce( form, event ) {
+		if ( funnelSent[ event ] ) {
+			return;
+		}
+		var formId = formIdFromForm( form );
+		if ( formId !== 34 ) {
+			return;
+		}
+		funnelSent[ event ] = true;
+		sendFormHealthEvent( formId, event, '' );
 	}
 
 	/* ── Date helpers ───────────────────────────────────────────────── */
@@ -683,6 +700,7 @@
 		// validation clean).
 		function revealContactFields() {
 			panel.classList.remove( 'is-contact-pending' );
+			sendVillaFunnelOnce( form, 'dates_selected' );
 		}
 
 		function hideContactFields() {
@@ -1093,12 +1111,14 @@
 						clearNotice();
 						revealPriceBlock();
 						revealContactFields();
+						sendVillaFunnelOnce( form, 'price_shown' );
 						setSubmissionType( 'Request to Book' );
 					} else {
 						resetPrices();
 						hidePriceBlock();
 						revealContactFields();
 						showNotice( msgUnavailable );
+						sendVillaFunnelOnce( form, 'unavailable_shown' );
 						setSubmissionType( 'Enquiry' );
 					}
 					updateGate();

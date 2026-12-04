@@ -80,6 +80,9 @@ function ibv_form_health_enquiry_form_ids() {
 function ibv_form_health_event_types() {
 	return array(
 		'rendered',
+		'dates_selected',
+		'price_shown',
+		'unavailable_shown',
 		'submit_clicked',
 		'phone_blocked',
 		'validation_failed',
@@ -99,7 +102,7 @@ function ibv_form_health_event_types() {
  * @return string[]
  */
 function ibv_form_health_browser_event_types() {
-	return array( 'rendered', 'submit_clicked', 'phone_blocked', 'js_error', 'ajax_error' );
+	return array( 'rendered', 'dates_selected', 'price_shown', 'unavailable_shown', 'submit_clicked', 'phone_blocked', 'js_error', 'ajax_error' );
 }
 
 /**

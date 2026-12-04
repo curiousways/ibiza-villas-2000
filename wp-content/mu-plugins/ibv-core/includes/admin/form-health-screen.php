@@ -178,6 +178,9 @@ function ibv_form_health_render_screen() {
 				<tr>
 					<th><?php echo esc_html__( 'Form', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Rendered', 'ibv' ); ?></th>
+					<th><?php echo esc_html__( 'Dates picked', 'ibv' ); ?></th>
+					<th><?php echo esc_html__( 'Price shown', 'ibv' ); ?></th>
+					<th><?php echo esc_html__( 'Not available', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Clicks', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Phone blocked', 'ibv' ); ?></th>
 					<th><?php echo esc_html__( 'Validation failed', 'ibv' ); ?></th>
@@ -199,6 +202,9 @@ function ibv_form_health_render_screen() {
 					<tr>
 						<td><?php echo esc_html( (string) $form_id ); ?></td>
 						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'rendered', $since14 ) ); ?></td>
+						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'dates_selected', $since14 ) ); ?></td>
+						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'price_shown', $since14 ) ); ?></td>
+						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'unavailable_shown', $since14 ) ); ?></td>
 						<td><?php echo esc_html( (string) $lost['clicks'] ); ?></td>
 						<td><?php echo esc_html( (string) ibv_form_health_count_events( $form_id, 'phone_blocked', $since14 ) ); ?></td>
 						<td><?php echo esc_html( (string) $lost['validation'] ); ?></td>
